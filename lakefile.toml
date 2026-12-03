@@ -14,18 +14,18 @@ linter.unusedVariables = true
 [[require]]
 name = "verso"
 scope = "leanprover"
-rev = "v4.37.0-rc1"
-# rev = "main"
+# rev = "v4.37.0-rc2"
+rev = "main"
 
 [[require]]
 name = "batteries"
 scope = "leanprover-community"
-rev = "v4.37.0-rc1"
+rev = "v4.37.0-rc2"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.37.0-rc1"
+rev = "v4.37.0-rc2"
 
 # [[lean_lib]]
 # name = "Extension"
