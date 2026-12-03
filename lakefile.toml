@@ -14,8 +14,8 @@ linter.unusedVariables = true
 [[require]]
 name = "verso"
 scope = "leanprover"
-# rev = "v4.37.0-rc2"
-rev = "main"
+rev = "v4.37.0-rc2"
+# rev = "main"
 
 [[require]]
 name = "batteries"
