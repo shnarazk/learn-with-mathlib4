@@ -29,9 +29,8 @@ theorem bits_eq_nil_zero : ∀ n : ℕ, n.bits = [] → n = 0 := by
   by_cases n0 : n = 0
   · simp [n0]
   · have : n.bits.length > 0 := by exact gt_zero_bits_length n (by grind)
-    replace this : ¬n.bits.length = 0 := by grind
-    replace bits_nil : n.bits.length = 0 := by
-      exact List.eq_nil_iff_length_eq_zero.mp bits_nil
+    replace this : ¬ n.bits.length = 0 := by grind
+    replace bits_nil : n.bits.length = 0 := by exact List.eq_nil_iff_length_eq_zero.mp bits_nil
     contradiction
 
 @[simp]
@@ -45,13 +44,12 @@ theorem congrBitsEq (n : Nat) : ∀ m : ℕ, n.bits = m.bits → n = m := by
   | ind n ih =>
     by_cases n_eq_0 : n = 0
     · subst n_eq_0
-      have m0 : m = 0 := by
-        exact bits_eq_nil_zero m (id (Eq.symm p))
+      have m0 : m = 0 := by exact bits_eq_nil_zero m (id (Eq.symm p))
       grind
     · by_cases q : Even n
       · have n2 : n = (n / 2) * 2 := by grind
         rw [n2] at p
-        have n_ne_1 : ¬n = 1 := by grind
+        have n_ne_1 : ¬ n = 1 := by grind
         replace p : false :: (n / 2).bits = m.bits := by
           have : ((n / 2) * 2).bits = false :: (n / 2).bits := by
             rw [mul_comm]
@@ -96,13 +94,12 @@ theorem congrBitsEq (n : Nat) : ∀ m : ℕ, n.bits = m.bits → n = m := by
             rw (occs := .pos [1]) [this]
             refine Nat.bit0_bits (m / 2) ?_
             · by_cases m_eq_0 : m = 0
-              · subst m_eq_0 ; simp at p
+              · subst m_eq_0; simp at p
               · grind
           simp [p'] at p
         · have m2 : m = (m / 2) * 2 + 1 := by grind
           rw [m2] at p
-          have : (2 * (m / 2) + 1).bits = true :: (m / 2).bits := by
-            refine Nat.bit1_bits (m / 2)
+          have : (2 * (m / 2) + 1).bits = true :: (m / 2).bits := by refine Nat.bit1_bits (m / 2)
           rw [mul_comm] at this
           simp [this] at p
           replace ih := ih (n / 2) (by grind) (m / 2) p
@@ -112,25 +109,25 @@ theorem congrBitsEq (n : Nat) : ∀ m : ℕ, n.bits = m.bits → n = m := by
 #guard (1 : Nat).bits == [true]
 #guard (2 : Nat).bits == [false, true]
 
-/-! Nat.bits is not bijective.
+/-!
+Nat.bits is not bijective.
 Because `[false]` is not in the image.
 -/
 public theorem bits_is_injective : Function.Injective Nat.bits := by
   rw [Function.Injective]
   exact fun ⦃a₁ a₂⦄ a ↦ congrBitsEq a₁ a₂ a
 
-public theorem bit0_eq_false_iff_even {n : ℕ} (h : n > 0) :
-    (∃ l : List Bool, n.bits = false :: l) ↔ Even n := by
+public theorem bit0_eq_false_iff_even {n : ℕ} (h : n > 0)
+    : (∃ l : List Bool, n.bits = false :: l) ↔ Even n := by
   constructor
   · intro cons_false
     by_contra
     have nbits_ne_nil : n.bits ≠ [] := by
       by_contra
       have : n = 0 := by exact bits_eq_nil_zero n this
-      replace h : ¬n = 0 := by exact Nat.ne_zero_iff_zero_lt.mpr h
+      replace h : ¬ n = 0 := by exact Nat.ne_zero_iff_zero_lt.mpr h
       grind
-    replace head_eq_false : n.bits.head nbits_ne_nil = false := by
-      grind
+    replace head_eq_false : n.bits.head nbits_ne_nil = false := by grind
     have head_eq_true : n.bits.head nbits_ne_nil = true := by
       replace even : n = 2 * (n / 2) + 1 := by grind
       have : n.bits = true :: (n / 2).bits := by

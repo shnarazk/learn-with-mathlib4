@@ -21,12 +21,10 @@ variable (n : ℕ)
 #guard (Finset.range 0 ⊔ {0}) = {0}
 
 example : Finset.range 5 = Finset.range 4 ⊔ Finset.mk {4} (by simp) := by rfl
-example : Finset.mk {4} (by simp) = { 4 } := by rfl
+example : Finset.mk {4} (by simp) = {4} := by rfl
 example : Finset.range 5 = Finset.range 4 ⊔ {4} := by rfl
 example : ∑ i ∈ range 5, i = ∑ i ∈ (Finset.range 4 ⊔ {4}), i := by rfl
-example : ∑ i ∈ (Finset.range 4 ⊔ {4}), i =
-    ∑ i ∈ Finset.range 4, i + ∑ i ∈ {4}, i := by
-  rfl
+example : ∑ i ∈ (Finset.range 4 ⊔ {4}), i = ∑ i ∈ Finset.range 4, i + ∑ i ∈ {4}, i := by rfl
 
 /-- rangeを再帰的に定義する -/
 lemma range_add_one_eq_sup_self : Finset.range (n + 1) = Finset.range n ⊔ {n} := by
@@ -35,7 +33,7 @@ lemma range_add_one_eq_sup_self : Finset.range (n + 1) = Finset.range n ⊔ {n} 
   constructor
   · intro kn1
     by_cases kn : k ∈ range n
-    · rw [sup_eq_union] ; exact mem_union_left {n} kn
+    · exact mem_union_left {n} kn
     · simp [range] at kn
       simp [range] at kn1
       rcases kn1 with a|b
@@ -50,13 +48,11 @@ lemma range_add_one_eq_sup_self : Finset.range (n + 1) = Finset.range n ⊔ {n} 
 
 end Playground
 
-/-!
-色々なところで必要になるので、ここで ∑ に関する基本変換ルールを証明しておく。
--/
+/-! 色々なところで必要になるので、ここで ∑ に関する基本変換ルールを証明しておく。 -/
 
 @[grind =, simp]
-public theorem sum_of_range_eq_sum_of_lt  {α : Type*} [AddCommMonoid α] :
-    ∀ f : ℕ -> α, ∀ n : ℕ, (∑ i ∈ Finset.range n, f i = ∑ i < n, f i) := by
+public theorem sum_of_range_eq_sum_of_lt {α : Type*} [AddCommMonoid α]
+    : ∀ f : ℕ -> α, ∀ n : ℕ, (∑ i ∈ Finset.range n, f i = ∑ i < n, f i) := by
   intro f n
   induction n with
   | zero => rfl

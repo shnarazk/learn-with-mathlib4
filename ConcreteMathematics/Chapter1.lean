@@ -8,21 +8,17 @@ public import Mathlib.Tactic
 public import Basic.Finset
 public import Basic.Bits
 
-/-!
-# 1章 再帰問題
--/
+/-! # 1章 再帰問題 -/
 
-/-!
-## 1.1 The Tower of Hanoi
--/
+/-! ## 1.1 The Tower of Hanoi -/
 section Section1
 
 /-- 最初に再帰により枚数`n`に対する手数を与える。 -/
 @[grind =]
 def t (n : ℕ) : ℕ :=
   match n with
-  | 0    => 0
-  | n'+1 => 2 * t n' + 1
+  | 0 => 0
+  | n' + 1 => 2 * t n' + 1
 
 #guard t 4 = 15
 #guard t 6 = 63
@@ -32,7 +28,7 @@ def t (n : ℕ) : ℕ :=
 theorem Equation1_2 : ∀ n : ℕ, t n = 2 ^ n - 1 := by
   intro n
   induction n with
-  | zero       => rfl
+  | zero => rfl
   | succ n' ih => grind
 
 /-! 新たな関数を導入してより簡潔に表現する -/
@@ -62,8 +58,8 @@ $∀ n >0, L (n + 1) ≤ L n + n$
 @[grind =, simp]
 def l (n : ℕ) : ℕ :=
   match n with
-  | 0    => 1
-  | n'+1 => l n' + n
+  | 0 => 1
+  | n' + 1 => l n' + n
 
 /-! Lの closed formを求めるために補助関数を前もって定義する。 -/
 @[grind =, simp]
@@ -75,22 +71,21 @@ def sum (n : ℕ) : ℕ := ∑ i ≤ n, i
 
 /-! `sum`を使った`L`のclosed form -/
 @[grind =, simp]
-theorem ClosedFormOfL': ∀ n : ℕ, l n = 1 + sum n := by
+theorem ClosedFormOfL' : ∀ n : ℕ, l n = 1 + sum n := by
   intro n
   induction n with
-  | zero       => simp [sum]
-  | succ n' ih => simp [ih] ; grind
+  | zero => simp [sum]
+  | succ n' ih => simp [ih]; grind
 
 /-! 1.6 最終的な`L`のclosed form -/
-theorem ClosedFormOfL: ∀ n : ℕ, l n = n * (n + 1) / 2 + 1 := by
+theorem ClosedFormOfL : ∀ n : ℕ, l n = n * (n + 1) / 2 + 1 := by
   intro n
   have n_pow2_ge_self : n * n ≥ n := Nat.le_mul_self n
   rw [ClosedFormOfL']
   rewrite (occs := .pos [2]) [add_comm]
   refine Nat.add_left_cancel_iff.mpr ?_
   rw [sum]
-  have : ∑ i ≤ n, i = ∑ i < n + 1, i := by
-    exact Finset.sum_sdiff_eq_sum_sdiff_iff.mp rfl
+  have : ∑ i ≤ n, i = ∑ i < n + 1, i := by exact Finset.sum_sdiff_eq_sum_sdiff_iff.mp rfl
   simp [this]
   rw [← sum_of_range_eq_sum_of_lt (·)]
   rw [Finset.sum_range_id]
@@ -104,11 +99,9 @@ theorem ClosedFormOfL: ∀ n : ℕ, l n = n * (n + 1) / 2 + 1 := by
     replace : 2 * ((n * (n - 1)) / 2) = n * (n - 1) := by
       exact Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self n)
     rw [this]
-    replace : 2 * ((2 * n) / 2) = 2 * n := by
-      exact Nat.two_mul_div_two_of_even (even_two_mul n)
+    replace : 2 * ((2 * n) / 2) = 2 * n := by exact Nat.two_mul_div_two_of_even (even_two_mul n)
     rw [this]
-    replace : n * (n - 1) = n * n - n := by
-      exact Nat.mul_sub_one n n
+    replace : n * (n - 1) = n * n - n := by exact Nat.mul_sub_one n n
     rw [this]
     replace : n * n - n + 2 * n = n * n + n := by
       rw (occs := .pos [1]) [two_mul]
@@ -118,9 +111,7 @@ theorem ClosedFormOfL: ∀ n : ℕ, l n = n * (n + 1) / 2 + 1 := by
     rw [this]
     exact Eq.symm (Nat.mul_succ n n)
 
-/-!
-次に1回折れた"直線"を考える。
--/
+/-! 次に1回折れた"直線"を考える。 -/
 
 /-- 1.7 -/
 @[grind =, simp]
@@ -130,14 +121,12 @@ def z (n : ℕ) := l (2 * n) - 2 * n
 theorem equation_1_7 : ∀ n : ℕ, z n = 2 * n ^ 2 - n + 1 := by
   intro n
   induction n with
-  | zero      => rfl
-  | succ n ih => rw [z, ClosedFormOfL] ; grind
+  | zero => rfl
+  | succ n ih => rw [z, ClosedFormOfL]; grind
 
 end Section2
 
-/-!
-## 1.3 The Josephus Problem
--/
+/-! ## 1.3 The Josephus Problem -/
 section Section3
 
 /-!
@@ -147,16 +136,15 @@ section Section3
 @[grind =, simp]
 def j (n : ℕ) : ℕ :=
   match h : n with
-  | 0    => 0
-  | 1    => 1
-  | n'+2 =>
-    if Even n then 2 * j (n / 2) - 1 else 2 * j (n / 2) + 1
+  | 0 => 0
+  | 1 => 1
+  | n' + 2 => if Even n then 2 * j (n / 2) - 1 else 2 * j (n / 2) + 1
 decreasing_by
   · expose_names
-    rw [←h]
+    rw [← h]
     exact Nat.div_lt_self (Nat.lt_of_sub_eq_sub_one h) (by grind)
   · expose_names
-    rw [←h]
+    rw [← h]
     exact Nat.div_lt_self (Nat.lt_of_sub_eq_sub_one h) (by grind)
 
 #guard j 1 = 1
@@ -165,14 +153,13 @@ decreasing_by
 #guard j 14 = 13
 
 /-- `j`のclosed formを与える -/
-theorem equation_1_9 :
-    ∀ m : ℕ, ∀ l < 2 ^ m, j (2 ^ m + l) = 2 * l + 1 := by
+theorem equation_1_9 : ∀ m : ℕ, ∀ l < 2 ^ m, j (2 ^ m + l) = 2 * l + 1 := by
   intro m l pl
   induction m using Nat.strongRecOn generalizing l with
   | ind m ih' =>
     match m, ih' with
-    | 0   , _  => simp at pl ; simp [pl]
-    | m'+1, ih =>
+    | 0, _ => simp at pl; simp [pl]
+    | m' + 1, ih =>
       clear ih'
       rw [j.eq_def]
       split
@@ -180,14 +167,12 @@ theorem equation_1_9 :
       · grind
       · expose_names
         split <;> {
-          have : (2 ^ (m'+1) + l) / 2 = 2 ^ m' + l / 2 := by
-            grind
+          have : (2 ^ (m' + 1) + l) / 2 = 2 ^ m' + l / 2 := by grind
           replace ih := ih m' (by grind) (l / 2) (by grind)
-          grind }
+          grind
+        }
 
-/-!
-## Relations in binary representation
--/
+/-! ## Relations in binary representation -/
 
 /-
 実はjは一種のbit列のシフト関数になっている。ここでLuby関数が頭をよぎる。
@@ -209,15 +194,16 @@ theorem odd_bits : ∀ n > 1, (2 * (n / 2) + 1).bits = true :: (n / 2).bits := b
   intro n n_gt_1
   exact Nat.bit1_bits (n / 2)
 
-/-- 補助定理
-- n - 1 = 1 は`[true, false]` になれないので、 n = 2 は範囲外。 -/
-theorem b10_sub_1_eq_b10 : ∀ n ≥ 4, ∀ l : List Bool,
-  n.bits = false :: true :: l → (n - 1).bits = true :: false :: l := by
+/--
+補助定理
+- n - 1 = 1 は`[true, false]` になれないので、 n = 2 は範囲外。
+-/
+theorem b10_sub_1_eq_b10
+    : ∀ n ≥ 4, ∀ l : List Bool,
+      n.bits = false :: true :: l → (n - 1).bits = true :: false :: l := by
   intro n n_ge_4 l p
-  have n_is_even : Even n := by
-    exact (bit0_eq_false_iff_even (by grind)).mp (by grind)
-  have base4 : (2 * (n / 4)).bits = false :: (n / 4).bits := by
-    exact bit0_bits (n / 4) (by grind)
+  have n_is_even : Even n := by exact (bit0_eq_false_iff_even (by grind)).mp (by grind)
+  have base4 : (2 * (n / 4)).bits = false :: (n / 4).bits := by exact bit0_bits (n / 4) (by grind)
   have base : (2 * (2 * (n / 4)) + 1).bits = true :: (false :: (n / 4).bits) := by
     rw [← base4]
     exact bit1_bits (2 * (n / 4))
@@ -236,8 +222,7 @@ theorem b10_sub_1_eq_b10 : ∀ n ≥ 4, ∀ l : List Bool,
   grind
 
 /-- これはちょっと無理。Nat.Bitsの表現は上位のfalseを保持できないので等価判定の拡大が必要。 -/
-example : ∀ m : ℕ, ∀ l < 2 ^ m,
-    (j (2 ^ m + l)).bits = true :: l.bits := by
+example : ∀ m : ℕ, ∀ l < 2 ^ m, (j (2 ^ m + l)).bits = true :: l.bits := by
   intro m l lm
   induction m using Nat.strongRecOn generalizing l with
   | ind m ih' =>
@@ -253,8 +238,7 @@ example : ∀ m : ℕ, ∀ l < 2 ^ m,
           refine Eq.symm (Nat.eq_div_of_mul_eq_right ?_ ?_)
           · grind
           · rw [mul_add]
-            have : 2 * 2 ^ (m - 1) = 2 ^ m := by
-              exact mul_pow_sub_one (by grind) 2
+            have : 2 * 2 ^ (m - 1) = 2 ^ m := by exact mul_pow_sub_one (by grind) 2
             simp [this]
             refine Nat.mul_div_cancel' ?_
             · replace this : Even l := by grind
@@ -274,7 +258,7 @@ example : ∀ m : ℕ, ∀ l < 2 ^ m,
         replace ih' : (2 * j (2 ^ (m - 1) + l / 2)).bits = false :: true :: (l / 2).bits := by
           have : (2 * j (2 ^ (m - 1) + l / 2)).bits = false :: (j (2 ^ (m - 1) + l / 2)).bits := by
             refine Nat.bit0_bits ?_ ?_
-            · have s1 : ¬(j (2 ^ (m - 1) + l / 2)).bits = [] := by simp [ih']
+            · have s1 : ¬ (j (2 ^ (m - 1) + l / 2)).bits = [] := by simp [ih']
               exact Ne.symm (ne_of_apply_ne Nat.bits fun a ↦ s1 (id (Eq.symm a)))
           grind
         have : (2 * j (2 ^ (m - 1) + l / 2) - 1).bits = true :: false :: (l / 2).bits := by
@@ -323,7 +307,7 @@ theorem three_dvd_two_pow_odd_sub_two : ∀ m : ℕ, Odd m → 3 ∣ (2 ^ m - 2)
   induction m using Nat.strongRecOn with
   | ind m =>
     by_cases m_range : m = 0
-    · subst m_range ; grind
+    · subst m_range; grind
     · replace m_range : m ≥ 1 := by grind
       replace m_range : m = 1 ∨ m > 1 := by grind
       rcases m_range with ⟨m_eq_1, m_gt_1⟩ <;> expose_names
@@ -332,13 +316,10 @@ theorem three_dvd_two_pow_odd_sub_two : ∀ m : ℕ, Odd m → 3 ∣ (2 ^ m - 2)
       · intro odd
         have : m = m - 2 + 2 := by grind
         rw [this]
-        replace this : 2 ^ (m - 2 + 2) =  2 ^ (m - 2) * 2 ^ 2 := by
-          grind
+        replace this : 2 ^ (m - 2 + 2) = 2 ^ (m - 2) * 2 ^ 2 := by grind
         rw [this]
         change 3 ∣ (2 ^ (m - 2) * 3 + 2 ^ (m - 2) - 2)
-        have sub:
-          2 ^ (m - 2) * 3 + 2 ^ (m - 2) - 2
-            = 2 ^ (m - 2) * 3 + (2 ^ (m - 2) - 2) := by
+        have sub : 2 ^ (m - 2) * 3 + 2 ^ (m - 2) - 2 = 2 ^ (m - 2) * 3 + (2 ^ (m - 2) - 2) := by
           refine Nat.add_sub_assoc ?_ (2 ^ (m - 2) * 3)
           · have m_ge_2 : m ≥ 2 := by grind
             replace m_ge_2 : m = 2 ∨ m > 2 := by grind
@@ -347,8 +328,7 @@ theorem three_dvd_two_pow_odd_sub_two : ∀ m : ℕ, Odd m → 3 ∣ (2 ^ m - 2)
             · grind
         rw [sub]
         have mul3 : 3 ∣ (2 ^ (m - 2) * 3) := by grind
-        have rule (x a : ℕ) : 3 ∣ a → 3 ∣ (x * 3 + a) := by
-          grind
+        have rule (x a : ℕ) : 3 ∣ a → 3 ∣ (x * 3 + a) := by grind
         apply rule
         replace h := h (m - 2) (by grind) (by grind)
         exact h
@@ -361,12 +341,13 @@ theorem three_dvd_two_pow_odd_sub_two : ∀ m : ℕ, Odd m → 3 ∣ (2 ^ m - 2)
 /-- jを一般化するため変数α, β, γを使って対象の関数をfとして定義する。 -/
 @[grind =, simp]
 def f (n : Nat) (α β γ : Int) : Int :=
-  if h : n ≤ 1
-  then α
-  else 2 * f (n / 2) α β γ + if Even n then β else γ
+  if h : n ≤ 1 then
+    α
+  else
+    2 * f (n / 2) α β γ + if Even n then β else γ
 
 /-! α = 1, β = γ = 0 を例にとる。 -/
-#guard f 1 1 0 0= 1
+#guard f 1 1 0 0 = 1
 #guard f 4 1 0 0 = 2 * f 2 1 0 0
 
 /-!
@@ -402,27 +383,26 @@ lemma fn_eq_n_leads_to {α β γ : ℤ} :
 以上からfが求まる。
 -/
 
-/-!
-## 3進数での例：計算のみ
--/
+/-! ## 3進数での例：計算のみ -/
 
 def g (n : ℕ) : ℤ :=
-  if n ≤ 1 then 3
-  else if n = 2 then 5
-  else if 3 ∣ n       then 10 * g (n / 3) + 76
-  else if 3 ∣ (n - 1) then 10 * g (n / 3) - 2
-  else                     10 * g (n / 3) + 8
+  if n ≤ 1 then
+    3
+  else if n = 2 then
+    5
+  else if 3 ∣ n then
+    10 * g (n / 3) + 76
+  else if 3 ∣ (n - 1) then
+    10 * g (n / 3) - 2
+  else
+    10 * g (n / 3) + 8
 
 #guard g 19 = 1258
 
-example : g 19 = g (2 * 3 ^ 2 + 0 * 3 ^ 1 + 1 * 3 ^ 0) := by
-  simp
+example : g 19 = g (2 * 3 ^ 2 + 0 * 3 ^ 1 + 1 * 3 ^ 0) := by simp
 
-/-!
-(2 0 1)₃ => (5 76 -2)₁₀
--/
-example : g 19 = 5 * 10 ^ 2 + 76 * 10 ^ 1 + (-2) * 10 ^ 0 := by
-  simp [g]
+/-! (2 0 1)₃ => (5 76 -2)₁₀ -/
+example : g 19 = 5 * 10 ^ 2 + 76 * 10 ^ 1 + (-2) * 10 ^ 0 := by simp [g]
 
 /-!
 # Exercises
@@ -445,10 +425,10 @@ partial def hanoi' (dishes : ℕ) (f t o : ℕ) : (StateT (List Hand) (Except St
     modify (· ++ [(1, f, t)])
     get
   else
-  let _ ← hanoi' (dishes - 1) f o t
-  modify (· ++ [(dishes, f, t)])
-  let _ ← hanoi' (dishes - 1) o t f
-  get
+    let _ ← hanoi' (dishes - 1) f o t
+    modify (· ++ [(dishes, f, t)])
+    let _ ← hanoi' (dishes - 1) o t f
+    get
 
 #eval hanoi' 3 0 2 1 |>.run' []
 

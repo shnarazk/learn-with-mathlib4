@@ -5,17 +5,17 @@ public import Mathlib.Tactic
 open Nat Finset Real
 
 /-- the most efficient vaviant -/
-public def leibniz₁ (n : Nat) (k: Float) (sum : Float) : Float :=
+public def leibniz₁ (n : Nat) (k : Float) (sum : Float) : Float :=
   match n with
-  | zero    => sum + 8 / 3
+  | zero => sum + 8 / 3
   | succ n' => leibniz₁ n' (k - 4) (sum + (8 / ((k + 1) * (k + 3))))
 
 /-- define it on `Nat` -/
 public def leibniz₂ : Nat → Float
-  | zero    => 8 / 3
+  | zero => 8 / 3
   | succ n' =>
-      let k := (succ n').toFloat * 4
-      leibniz₂ n' + 8 / ((k + 1) * (k + 3))
+    let k := (succ n').toFloat * 4
+    leibniz₂ n' + 8 / ((k + 1) * (k + 3))
 
 -- def leibniz₃ := (fun k => ∑ i ∈ range k, (-1 : ℝ) ^ i / (2 * i + 1))
 -- partial def leibniz₃ (k : Nat) : Real :=
@@ -30,14 +30,12 @@ public def leibnizIO (n : Nat) : IO Float := do return leibniz n
 
 #guard (leibniz 1000 - 3.1415).abs < 0.001
 
-/-!
--- This is the FUN part only on Lean4
--/
+/-! -- This is the FUN part only on Lean4 -/
 namespace this_is_pi_approximation
 
 open Rat
 
-def leibniz₁R (n : Nat) (k: Rat) (sum : Rat) : Rat :=
+def leibniz₁R (n : Nat) (k : Rat) (sum : Rat) : Rat :=
   match n with
   | zero => sum + 8 / 3
   | succ n' => leibniz₁R n' (k - 4) (sum + (8 / ((k + 1) * (k + 3))))
@@ -45,8 +43,8 @@ def leibniz₁R (n : Nat) (k: Rat) (sum : Rat) : Rat :=
 def leibniz₂R : Nat → Rat
   | zero => 8 / 3
   | succ n' =>
-      let k : Rat := (succ n') * 4
-      leibniz₂R n' + 8 / ((k + 1) * (k + 3))
+    let k : Rat := (succ n') * 4
+    leibniz₂R n' + 8 / ((k + 1) * (k + 3))
 
 -- #eval (leibniz₂R 3).toFloat
 

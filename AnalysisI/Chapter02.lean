@@ -10,12 +10,10 @@ namespace Chapter2
 
 section section_02_1
 
-/--
-我々の自然数の定義
--/
+/-- 我々の自然数の定義 -/
 public inductive Nat where
-| zero : Nat
-| succ : Nat → Nat
+  | zero : Nat
+  | succ : Nat → Nat
 deriving Repr, DecidableEq
 
 postfix:100 "++" => Nat.succ
@@ -33,7 +31,7 @@ postfix:100 "++" => Nat.succ
 -/
 
 /-- Zero は 0を与える型クラス -/
-instance Nat.instZero : Zero Nat := ⟨ zero ⟩
+instance Nat.instZero : Zero Nat := ⟨zero⟩
 
 #guard (0 : Nat) = Nat.zero
 
@@ -41,22 +39,20 @@ instance Nat.instZero : Zero Nat := ⟨ zero ⟩
 lemma zero_eq_0 : Nat.zero = (0 : Nat) := by
   exact (MulOpposite.op_eq_zero_iff Nat.zero).mp rfl
 
-/-- OfNatで`_root_.Nat`からのparserを提供する　-/
-instance Nat.instOfNat {n:_root_.Nat} : OfNat Nat n where
+/-- OfNatで`_root_.Nat`からのparserを提供する　 -/
+instance Nat.instOfNat {n : _root_.Nat} : OfNat Nat n where
   ofNat := _root_.Nat.rec 0 (fun _ n ↦ n++) n
 
 #guard (1 : Nat) = Nat.succ Nat.zero
 
 /-- One は 1を与える型クラス -/
-instance Nat.instOne : One Nat := ⟨ 1 ⟩
+instance Nat.instOne : One Nat := ⟨1⟩
 
 lemma Nat.zero_succ : 0++ = 1 := by rfl
 lemma Nat.one_succ  : 1++ = 2 := by rfl
 lemma Nat.two_succ  : 2++ = 3 := by rfl
 
-/--
-Axiom 2.3: ∀ n ∈ ℕ, n++ ≠ 0
--/
+/-- Axiom 2.3: ∀ n ∈ ℕ, n++ ≠ 0 -/
 theorem Nat.succ_ne {n : Nat} : n++ ≠ 0 := by
   by_contra h -- n++ = zero と仮定
   injection h -- 両辺のconstructorが同じであることを確認
@@ -65,40 +61,44 @@ example : (4 : Nat) ≠ 0 := by
   change 3++ ≠ 0 -- goalを変更
   exact Nat.succ_ne
 
-/-- Axiom 2.5 (Principle of mathematical induction). The {tactic}`induction` (or
-  {tactic}`induction'`) tactic in Mathlib serves as a substitute for this axiom.  -/
-theorem Nat.induction (P : Nat → Prop) (hbase : P 0) (hind : ∀ n, P n → P (n++)) :
-    ∀ n, P n := by
+/--
+Axiom 2.5 (Principle of mathematical induction). The {tactic}`induction` (or
+{tactic}`induction'`) tactic in Mathlib serves as a substitute for this axiom.
+-/
+theorem Nat.induction (P : Nat → Prop) (hbase : P 0) (hind : ∀ n, P n → P (n++)) : ∀ n, P n := by
   intro n
   induction n with
   | zero => exact hbase
   | succ n ih => exact hind _ ih
 
-/-- 頻出する再帰の処理のパターン化
+/--
+頻出する再帰の処理のパターン化
 - f: Natをふたつ引数に取る
 - c: base caseで使われるNat
 - 返値: Nat → Nat(全域関数)
 -/
 @[simp]
-public abbrev Nat.recurse (f: Nat → Nat → Nat) (c: Nat) : Nat → Nat :=
-  fun n ↦ match n with
+public abbrev Nat.recurse (f : Nat → Nat → Nat) (c : Nat) : Nat → Nat := fun n ↦
+  match n with
   | zero => c
-  | n++  => f n (recurse f c n)
+  | n++ => f n (recurse f c n)
 
 /-- Proposition 2.1.16 (recursive definitions). Compare with Mathlib's {name}`Nat.rec_zero`. -/
-theorem Nat.recurse_zero (f: Nat → Nat → Nat) (c: Nat) : Nat.recurse f c 0 = c := by rfl
+theorem Nat.recurse_zero (f : Nat → Nat → Nat) (c : Nat) : Nat.recurse f c 0 = c := by rfl
 
 /-- Proposition 2.1.16 (recursive definitions). Compare with Mathlib's {name}`Nat.rec_add_one`. -/
-theorem Nat.recurse_succ (f: Nat → Nat → Nat) {c: Nat} {n: Nat} :
-    recurse f c (n++) = f n (recurse f c n) := by rfl
+theorem Nat.recurse_succ (f : Nat → Nat → Nat) {c : Nat} {n : Nat}
+    : recurse f c (n++) = f n (recurse f c n) := by
+  rfl
 
 /-- Proposition 2.1.16 (recursive definitions). -/
-theorem Nat.eq_recurse {c: Nat} {a: Nat → Nat} (f: Nat → Nat → Nat) :
-    (a 0 = c ∧ ∀ n, a (n++) = f n (a n)) ↔ a = recurse f c := by
+theorem Nat.eq_recurse {c : Nat} {a : Nat → Nat} (f : Nat → Nat → Nat)
+    : (a 0 = c ∧ ∀ n, a (n++) = f n (a n)) ↔ a = recurse f c := by
   constructor
-  . intro ⟨ h0, hsucc ⟩
+  . intro ⟨h0, hsucc⟩
     -- this proof is written to follow the structure of the original text.
-    apply funext; apply induction
+    apply funext
+    apply induction
     · exact h0
     · intro n hn
       rw [hsucc n, recurse_succ, hn]
@@ -109,8 +109,8 @@ theorem Nat.eq_recurse {c: Nat} {a: Nat → Nat} (f: Nat → Nat → Nat) :
     · exact fun n ↦ recurse_zero f (f n (recurse f c n))
 
 /-- Proposition 2.1.16 (recursive definitions). -/
-theorem Nat.recurse_uniq (f: Nat → Nat → Nat) (c: Nat) :
-    ∃! (a: Nat → Nat), a 0 = c ∧ ∀ n, a (n++) = f n (a n) := by
+theorem Nat.recurse_uniq (f : Nat → Nat → Nat) (c : Nat)
+    : ∃! (a: Nat → Nat), a 0 = c ∧ ∀ n, a (n++) = f n (a n) := by
   apply ExistsUnique.intro (recurse f c)
   . constructor -- could also use `split_ands` or `and_intros` here
     . exact recurse_zero _ _
@@ -145,18 +145,18 @@ public abbrev Nat.add (n m : Nat) : Nat := Nat.recurse (fun _ sum ↦ sum++) m n
 /-- addの第1引数fはmによらないことからこう簡略化できる。 -/
 public def Nat.add' (n m : Nat) : Nat :=
   match n with
-  | zero => m                     -- 0 + m = 0
+  | zero => m -- 0 + m = 0
   | n'++ => (·++) (Nat.add' n' m) -- n'++ + m = (n' + m)++
 
 /-- 記法(+)を導入 -/
 @[grind =, simp]
-instance Nat.instAdd : Add Nat where add := Nat.add
+instance Nat.instAdd : Add Nat where
+  add := Nat.add
 
 #guard Nat.add (1 : Nat) (3 : Nat) = (4 : Nat)
 #guard (1 : Nat) + (3 : Nat) = (4 : Nat)
 
-example : ∀ n m : Nat, ((n + m) : Nat) = Nat.add n m := by
-  solve_by_elim
+example : ∀ n m : Nat, ((n + m) : Nat) = Nat.add n m := by solve_by_elim
 
 #guard Nat.add (5 : Nat) (2 : Nat) = (7 : Nat)
 
@@ -171,7 +171,7 @@ lemma lemma_2_2_2 {n : Nat} : n + 0 = n := by
 
 /-- Compare with Mathlib's {name}`Nat.zero_add`. -/
 @[simp]
-theorem Nat.zero_add {m: Nat} : 0 + m = m := recurse_zero (fun _ sum ↦ sum++) _
+theorem Nat.zero_add {m : Nat} : 0 + m = m := recurse_zero (fun _ sum ↦ sum++) _
 
 /-- (++)と`Nat.add`の交換 -/
 @[grind =, simp]
@@ -294,9 +294,7 @@ lemma lemma_2_2_10 : ∀ a : Nat, Nat.IsPos a → ∃ b : Nat, b++ = a := by
   | zero     => grind
   | succ c _ => use c
 
-/-
-## Ordering of Natural Numbers
--/
+/- ## Ordering of Natural Numbers -/
 @[grind =, simp]
 instance Nat.instLE : LE Nat where
   le a b := ∃ c : Nat, a + c = b
@@ -304,25 +302,33 @@ instance Nat.instLE : LE Nat where
 -- helped out by Claude
 @[grind =, simp]
 instance Nat.instDecidableLE : DecidableLE Nat
-  | .zero, b => isTrue ⟨b, by
-      calc (0 : Nat) + b = b + 0 := proposition_2_2_4 0 b
-        _ = b := lemma_2_2_2⟩
-  | a++, .zero => isFalse (by rintro ⟨c, hc⟩ ; grind)
+  | .zero, b =>
+    isTrue ⟨
+      b,
+      by
+        calc
+          (0 : Nat) + b
+            = b + 0 := proposition_2_2_4 0 b
+          _ = b := lemma_2_2_2
+    ⟩
+  | a++, .zero =>
+    isFalse (by rintro ⟨c, hc⟩; grind)
   | a++, b++ =>
-      match Nat.instDecidableLE a b with
-      | isTrue h => isTrue (h.elim fun c hc => ⟨c, by grind⟩)
-      | isFalse h => isFalse (by
-          rintro ⟨c, hc⟩
-          replace hc : (a + c)++ = b++ := by grind
-          exact h ⟨c, by injection hc⟩)
+    match Nat.instDecidableLE a b with
+    | isTrue h => isTrue (h.elim fun c hc => ⟨c, by grind⟩)
+    | isFalse h =>
+      isFalse (by
+        rintro ⟨c, hc⟩
+        replace hc : (a + c)++ = b++ := by grind
+        exact h ⟨c, by injection hc⟩)
 
 @[grind =, simp]
 instance Nat.instLT : LT Nat where
   lt a b := a ≤ b ∧ a ≠ b
 
 @[grind =, simp]
-instance Nat.instDecidableLT : DecidableLT Nat :=
-  fun a b => inferInstanceAs (Decidable (a ≤ b ∧ a ≠ b))
+instance Nat.instDecidableLT : DecidableLT Nat := fun a b =>
+  inferInstanceAs (Decidable (a ≤ b ∧ a ≠ b))
 
 /-- Order is reflective -/
 @[simp]
@@ -335,7 +341,7 @@ theorem proposition_2_2_12_a {a : Nat} : a ≥ a := by
 theorem proposition_2_2_12_b : ∀ a b c : Nat, a ≥ b ∧ b ≥ c → a ≥ c := by
   intro a b c abac
   -- こうやって≥, >を分解する（これしかない?)
-  rcases abac with ⟨⟨d1, hd1⟩,  ⟨d2, hd2⟩⟩
+  rcases abac with ⟨⟨d1, hd1⟩, ⟨d2, hd2⟩⟩
   refine ⟨d2 + d1, ?_⟩
   rw [← proposition_2_2_5, hd2, hd1]
 
@@ -349,7 +355,6 @@ theorem proposition_2_2_12_c : ∀ a b : Nat, a ≥ b ∧ b ≥ a → a = b := b
   apply proposition_2_2_6 at h1
   replace h1 : c1 = 0 ∧ c2 = 0 := corollary_2_2_9 h1
   grind
-
 
 /-- Addition preserves order -/
 theorem proposition_2_2_12_d : ∀ a b c : Nat, a ≥ b ↔ a + c ≥ b + c := by
@@ -390,7 +395,7 @@ theorem proposition_2_2_12_e : ∀ a b : Nat, a < b ↔ a++ ≤ b := by
     change ∃ c : Nat, a++ + c = b
     rcases ab with ⟨⟨d, ab'⟩, c⟩
     rcases d with ⟨zero, succ⟩
-    · simp at ab' ; contradiction
+    · simp at ab'; contradiction
     · expose_names
       use a_1
       change (a + a_1)++ = b
@@ -401,7 +406,7 @@ theorem proposition_2_2_12_e : ∀ a b : Nat, a < b ↔ a++ ≤ b := by
     rw [← ab']
     change a ≤ a + 1 + c ∧ a ≠ a + 1 + c
     constructor
-    · change ∃ d : Nat, a + d = a + 1 + c;
+    · change ∃ d : Nat, a + d = a + 1 + c
       use 1 + c
       grind
     · have : 1 + c ≠ 0 := by exact Ne.symm (ne_of_beq_false rfl)
@@ -412,8 +417,8 @@ theorem proposition_2_2_12_f : ∀ a b : Nat, a < b ↔ ∃ d : Nat, Nat.IsPos d
   constructor
   · rintro ⟨⟨c, ac⟩, ab⟩
     match c with
-    | .zero => simp at ac ; contradiction
-    | c'++ => use c'++ ; grind
+    | .zero => simp at ac; contradiction
+    | c'++ => use c'++; grind
   · rintro ⟨e, ⟨pos_e, h⟩⟩
     change a ≤ b ∧ a ≠ b
     constructor
@@ -432,7 +437,7 @@ theorem proposition_2_2_12_f : ∀ a b : Nat, a < b ↔ ∃ d : Nat, Nat.IsPos d
 theorem proposition_2_2_12_b' {a b c : Nat} : a > b ∧ b > c → a > c := by
   intro abac
   -- こうやって≥, >を分解する（これしかない?)
-  rcases abac with ⟨⟨a_ge_b, a_ne_b⟩,  ⟨b_ge_c, b_ne_c⟩⟩
+  rcases abac with ⟨⟨a_ge_b, a_ne_b⟩, ⟨b_ge_c, b_ne_c⟩⟩
   refine (proposition_2_2_12_f c a).mpr ?_
   · rcases a_ge_b with ⟨x, ab⟩
     rcases b_ge_c with ⟨y, bc⟩
@@ -449,7 +454,7 @@ theorem proposition_2_2_12_g {a b : Nat} : a ≤ b ↔ a < b ∨ a = b := by
   · intro le
     rcases le with ⟨c, p⟩
     match c with
-    | .zero => simp at p ; grind
+    | .zero => simp at p; grind
     | c'++ =>
       left
       refine (proposition_2_2_12_e a b).mpr ?_
@@ -492,22 +497,22 @@ theorem proposition_2_2_13 {a b : Nat} : a < b ∨ a = b ∨ a > b := by
         apply proposition_2_2_12_b' ⟨this, h⟩
 
 @[grind .]
-theorem self_not_lt : ∀ a : Nat, ¬a < a := by
+theorem self_not_lt : ∀ a : Nat, ¬ a < a := by
   intro a
   by_contra h
   rcases h with ⟨c, p⟩
   contradiction
 
-theorem self_not_gt : ∀ a : Nat, ¬a > a := fun a ↦ self_not_lt a
+theorem self_not_gt : ∀ a : Nat, ¬ a > a := fun a ↦ self_not_lt a
 
-theorem not_lt_eq_ge {a b : Nat} : ¬a < b → a ≥ b := by
+theorem not_lt_eq_ge {a b : Nat} : ¬ a < b → a ≥ b := by
   intro not_lt
   change b ≤ a
   apply proposition_2_2_12_g.mpr
   by_contra ha
-  replace ha : ¬b < a ∧ ¬a = b := by grind
+  replace ha : ¬ b < a ∧ ¬ a = b := by grind
   rcases ha with ⟨not_gt, not_eq⟩
-  replace not_gt : ¬a > b := by grind
+  replace not_gt : ¬ a > b := by grind
   have := @proposition_2_2_13 a b
   grind
 
@@ -519,7 +524,9 @@ theorem corollary_2_2_13' : ∀ a b : Nat, a ≠ b ↔ a < b ∨ a > b := by
     grind
   · intro h
     by_contra h'
-    cases h <;> { expose_names ; simp [h'] at h ; grind }
+    cases h <;> {
+      expose_names; simp [h'] at h; grind
+    }
 
 /-- 補助定理 -/
 lemma self_lt_inc : ∀ n : Nat, n < n++ := by
@@ -673,14 +680,15 @@ lemma le_self {a : Nat} : a ≤ a := by
   use 0
   simp
 
-/-- Strong principle of induction
+/--
+Strong principle of induction
 Hint: define `Q n` to be the property that `P m` is true
 for all m₀ ≤ m < n; note that `Q n` is vacously true when n ≤ m₀.
 -/
-theorem proposition_2_2_14 {m₀ : Nat} {P : Nat -> Prop} :
-    (∀ m ≥ m₀, (∀ m' ≥ m₀, m' < m → P m') → P m) → ∀ m ≥ m₀, P m := by
+theorem proposition_2_2_14 {m₀ : Nat} {P : Nat -> Prop}
+    : (∀ m ≥ m₀, (∀ m' ≥ m₀, m' < m → P m') → P m) → ∀ m ≥ m₀, P m := by
   intro h m hm
-  have hm' : ∃ c, m = m₀ + c := by rcases hm with ⟨c, hm'⟩ ; grind
+  have hm' : ∃ c, m = m₀ + c := by rcases hm with ⟨c, hm'⟩; grind
   rcases hm' with ⟨c, hm'⟩
   suffices key : ∀ c, ∀ m' ≥ m₀, m' ≤ m₀ + c → P m' by
     have := key c (m₀ + c) (by grind) proposition_2_2_12_a
@@ -688,23 +696,21 @@ theorem proposition_2_2_14 {m₀ : Nat} {P : Nat -> Prop} :
   -- この時点でgoalはhをより一般化したものになっている。従って帰納法が使いやすい
   intro c
   induction c with
-  | zero      =>
+  | zero =>
     intro m' hm' hle
     simp at hle
     /-
-      m₀ m c m' : Nat
-      P : Nat → Prop
-      h : ∀ m ≥ m₀, (∀ m' ≥ m₀, m' < m → P m') → P m
-      hm : m ≥ m₀
-      hm'✝ : m = m₀ + c
-      hm' : m' ≥ m₀
-      hle : m' ≤ m₀
-      ⊢ P m'
+    m₀ m c m' : Nat
+    P : Nat → Prop
+    h : ∀ m ≥ m₀, (∀ m' ≥ m₀, m' < m → P m') → P m
+    hm : m ≥ m₀
+    hm'✝ : m = m₀ + c
+    hm' : m' ≥ m₀
+    hle : m' ≤ m₀
+    ⊢ P m'
     -/
     apply h m' hm'
-    /-
-      ⊢ ∀ m'_1 ≥ m₀, m'_1 < m' → P m'_1
-    -/
+    /- ⊢ ∀ m'_1 ≥ m₀, m'_1 < m' → P m'_1 -/
     intro m'' hm'' hlt''
     have m'_eq_m₀ : m' = m₀ := by
       rcases hm' with ⟨c1, hm''⟩
@@ -725,7 +731,7 @@ theorem proposition_2_2_14 {m₀ : Nat} {P : Nat -> Prop} :
     rw (occs := .pos [2]) [← @lemma_2_2_2 m'] at a
     rw [proposition_2_2_5] at a
     apply proposition_2_2_6 at a
-    have : c2 = 0 := by apply corollary_2_2_9 at a ; grind
+    have : c2 = 0 := by apply corollary_2_2_9 at a; grind
     simp [this] at b
     grind
   | succ c ih =>
@@ -733,9 +739,10 @@ theorem proposition_2_2_14 {m₀ : Nat} {P : Nat -> Prop} :
     by_cases heq : m' = m₀ + c++ <;> expose_names
     · subst heq
       have h' := h (m₀ + c++) hm'
-      have ih' := fun m' hm' (hlt : m' < m₀ + c++) ↦ ih m' hm' (by
-        rw [lemma_2_2_3 m₀ c] at hlt
-        exact lt_inc_eq_le.mp hlt )
+      have ih' := fun m' hm' (hlt : m' < m₀ + c++) ↦
+        ih m' hm' (by
+          rw [lemma_2_2_3 m₀ c] at hlt
+          exact lt_inc_eq_le.mp hlt)
       grind
     · have : m' ≤ m₀ + c := by
         have : m' < m₀ + c++ := lt_eq_le_and_ne.mpr (by constructor <;> grind)
@@ -767,14 +774,15 @@ lemma le_inc_eq_le {a b : Nat} : a ≤ b++ → a ≠ b++ → a ≤ b := by
     have : a + c = b := by grind
     grind
 
-/-- Excercise 2.2.6: Principle of backwards induction
+/--
+Excercise 2.2.6: Principle of backwards induction
 - Hint: apply induction to the variable $n$.
 -/
-example {n : Nat} {P : Nat → Prop} :
-    (∀ m : Nat, P (m++) → P m) → P n → (∀ m : Nat, m ≤ n → P m) := by
+example {n : Nat} {P : Nat → Prop}
+    : (∀ m : Nat, P (m++) → P m) → P n → (∀ m : Nat, m ≤ n → P m) := by
   intro h Pn
   induction n with
-  | zero      =>
+  | zero =>
     simp at *
     intro m m_le_0
     have : m = 0 := by exact lt_zero_eq_zero m_le_0
@@ -785,7 +793,7 @@ example {n : Nat} {P : Nat → Prop} :
     replace m_le_s1 : m < n++ ∨ m = n++ := by
       rcases m_le_s1 with ⟨c, le⟩
       by_cases c_eq_0 : c = 0
-      · simp [c_eq_0] at le ; grind
+      · simp [c_eq_0] at le; grind
       · left
         rw [← le]
         rw (occs := .pos [1]) [← @lemma_2_2_2 m]
@@ -795,7 +803,7 @@ example {n : Nat} {P : Nat → Prop} :
           clear le
           match c with
           | .zero => grind
-          | c++ => use c ; grind
+          | c++ => use c; grind
     rcases m_le_s1 with ⟨le, ne⟩
     · replace h := h n Pn
       replace ih := ih h
@@ -804,8 +812,8 @@ example {n : Nat} {P : Nat → Prop} :
     · grind
 
 /-- Exercise 2.2.7: the principle of induction starting -/
-example {n : Nat} {P : Nat → Prop} :
-    (∀ m : Nat, P m → P (m++)) → P n → (∀ m : Nat, m ≥ n → P m) := by
+example {n : Nat} {P : Nat → Prop}
+    : (∀ m : Nat, P m → P (m++)) → P n → (∀ m : Nat, m ≥ n → P m) := by
   intro pp pn
   suffices key : ∀ c : Nat, P (n + c) by
     intro m hm
@@ -814,7 +822,7 @@ example {n : Nat} {P : Nat → Prop} :
     exact key c
   intro c
   induction c with
-  | zero      => grind
+  | zero => grind
   | succ c ih =>
     replace pp := pp (n + c) ih
     rw [lemma_2_2_3]
@@ -822,9 +830,7 @@ example {n : Nat} {P : Nat → Prop} :
 
 end section_02_2
 
-/-!
-## Section 2.3: Multiplication
--/
+/-! ## Section 2.3: Multiplication -/
 section section_02_3
 
 open _root_.Chapter2.Nat
@@ -836,7 +842,9 @@ abbrev Nat.mul (n m : Nat) : Nat := Nat.recurse (fun _ prod ↦ prod + m) 0 n
 #guard Nat.mul 1 1 = 1
 #guard Nat.mul 3 2 = 6
 
-/-- This instance allows for the {kw (of := «term_*_»)}`*` notation to be used for natural number multiplication. -/
+/--
+This instance allows for the {kw (of := «term_*_»)}`*` notation to be used for natural number multiplication.
+-/
 instance Nat.instMul : Mul Nat where
   mul := mul
 
@@ -844,25 +852,26 @@ instance Nat.instMul : Mul Nat where
 #guard 1 * 1 = 1
 #guard 3 * 2 = 6
 
-/-- Definition 2.3.1 (Multiplication of natural numbers)
-Compare with Mathlib's {name}`Nat.zero_mul` -/
+/--
+Definition 2.3.1 (Multiplication of natural numbers)
+Compare with Mathlib's {name}`Nat.zero_mul`
+-/
 @[simp]
-theorem Nat.zero_mul (m: Nat) : 0 * m = 0 := Nat.recurse_zero (fun _ prod ↦ prod+m) _
+theorem Nat.zero_mul (m : Nat) : 0 * m = 0 := Nat.recurse_zero (fun _ prod ↦ prod + m) _
 
-/-- Definition 2.3.1 (Multiplication of natural numbers)
-Compare with Mathlib's {name}`Nat.succ_mul` -/
-theorem Nat.succ_mul (n m: Nat) : (n++) * m = n * m + m := recurse_succ (fun _ prod ↦ prod+m)
+/--
+Definition 2.3.1 (Multiplication of natural numbers)
+Compare with Mathlib's {name}`Nat.succ_mul`
+-/
+theorem Nat.succ_mul (n m : Nat) : (n++) * m = n * m + m := recurse_succ (fun _ prod ↦ prod + m)
 
-theorem Nat.one_mul' (m : Nat) : 1 * m = 0 + m := by
-  rw [←zero_succ, succ_mul, zero_mul]
+theorem Nat.one_mul' (m : Nat) : 1 * m = 0 + m := by rw [← zero_succ, succ_mul, zero_mul]
 
 /-- Compare with Mathlib's {name}`Nat.one_mul` -/
 @[simp]
-theorem Nat.one_mul (m: Nat) : 1 * m = m := by
-  rw [one_mul', zero_add]
+theorem Nat.one_mul (m : Nat) : 1 * m = m := by rw [one_mul', zero_add]
 
-theorem Nat.two_mul (m : Nat) : 2 * m = 0 + m + m := by
-  rw [←one_succ, succ_mul, one_mul']
+theorem Nat.two_mul (m : Nat) : 2 * m = 0 + m + m := by rw [← one_succ, succ_mul, one_mul']
 
 /-- This lemma will be useful to prove Lemma 2.3.2.
 Compare with Mathlib's {name}`Nat.mul_zero` -/
@@ -1171,37 +1180,41 @@ lemma proposition_2_3_9 {n q : Nat} {q_is_pos : Nat.IsPos q} :
           exact Eq.symm add1_eq_succ
 
 /-! Definition 2.3.11 (Exponentional for natural numbers) -/
-abbrev Nat.pow (m n: Nat) : Nat := Nat.recurse (fun _ prod ↦ prod * m) 1 n
+abbrev Nat.pow (m n : Nat) : Nat := Nat.recurse (fun _ prod ↦ prod * m) 1 n
 
 instance Nat.instPow : HomogeneousPow Nat where
   pow := Nat.pow
 
-/-- Definition 2.3.11 (Exponentiation for natural numbers)
-Compare with Mathlib's {name}`Nat.pow_zero` -/
+/--
+Definition 2.3.11 (Exponentiation for natural numbers)
+Compare with Mathlib's {name}`Nat.pow_zero`
+-/
 @[simp]
-theorem Nat.pow_zero {m: Nat} : m ^ (0 : Nat) = 1 := recurse_zero (fun _ prod ↦ prod * m) _
+theorem Nat.pow_zero {m : Nat} : m ^ (0 : Nat) = 1 := recurse_zero (fun _ prod ↦ prod * m) _
 
 /-- Definition 2.3.11 (Exponentiation for natural numbers) -/
 @[simp]
 theorem Nat.zero_pow_zero : (0 : Nat) ^ 0 = 1 := recurse_zero (fun _ prod ↦ prod * 0) _
 
-/-- Definition 2.3.11 (Exponentiation for natural numbers)
-Compare with Mathlib's {name}`Nat.pow_succ` -/
-theorem Nat.pow_succ {m n: Nat} : (m:Nat) ^ n++ = m^n * m :=
+/--
+Definition 2.3.11 (Exponentiation for natural numbers)
+Compare with Mathlib's {name}`Nat.pow_succ`
+-/
+theorem Nat.pow_succ {m n : Nat} : (m : Nat) ^ n++ = m ^ n * m :=
   recurse_succ (fun _ prod ↦ prod * m)
 
 /-- Compare with Mathlib's {name}`Nat.pow_one` -/
 @[simp]
-theorem Nat.pow_one {m: Nat} : m ^ (1:Nat) = m := by
-  rw [←zero_succ, pow_succ]
+theorem Nat.pow_one {m : Nat} : m ^ (1 : Nat) = m := by
+  rw [← zero_succ, pow_succ]
   simp
 
 lemma mul_self_eq_pow_2 {n : Nat} : n * n = n ^ 2 := by
   exact recurse_zero (fun a a_1 ↦ n) (n * n)
 
 /-- Exercise 2.3.4 -/
-theorem Nat.sq_add_eq (a b: Nat) :
-    (a + b) ^ (2 : Nat) = a ^ (2 : Nat) + 2 * a * b + b ^ (2 : Nat) := by
+theorem Nat.sq_add_eq (a b : Nat)
+    : (a + b) ^ (2 : Nat) = a ^ (2 : Nat) + 2 * a * b + b ^ (2 : Nat) := by
   rw (occs := .pos [1]) [← one_succ]
   rw [Nat.pow_succ]
   rw (occs := .pos [1]) [← zero_succ]

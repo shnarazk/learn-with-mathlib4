@@ -9,23 +9,27 @@ https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Matrix
 
 public import Mathlib.Data.Matrix.Basic
 
-/- https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Matrix/ConjTranspose.lean
+/-
+https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Matrix/ConjTranspose.lean
 - 随伴行列
- -/
+-/
 -- import Mathlib.Data.Matrix.ConjTranspose
 
-/- https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Basis.lean
+/-
+https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Basis.lean
 - ベクトルと行列の関係など
 -/
 public import Mathlib.LinearAlgebra.Matrix.Basis
 public meta import Mathlib.LinearAlgebra.Matrix.Basis
 
-/- https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean
+/-
+https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean
 - 逆行列A⁻¹の定義
 -/
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
-/- https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean
+/-
+https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean
 - 行列式の定義
 -/
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -43,7 +47,7 @@ public import Mathlib.Basic.Real.Basic
 -- open Matrix
 
 /-- `!`がベクターの、`!!`が配列の即値形式 -/
-def m1 :=!![(0.0 : ℝ), 1, 0; 1, 1, 0; 0, 0, 1]
+def m1 := !![(0.0 : ℝ), 1, 0; 1, 1, 0; 0, 0, 1]
 
 /-! `m1.det.cauchy.unquot.val : ℕ -> ℚ -/
 #eval m1.det.cauchy.unquot.val (10 : Nat)
@@ -54,8 +58,7 @@ def m1 :=!![(0.0 : ℝ), 1, 0; 1, 1, 0; 0, 0, 1]
 
 -- def m0 := Matrix.zero -- Matrix.of (fun _ _ ↦ 0)
 
-def m : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.of (fun (m n : Fin 3) ↦ if m = n then 1 else 0.5)
+def m : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of (fun (m n : Fin 3) ↦ if m = n then 1 else 0.5)
 
 /-- ゼロ行列はdefault -/
 def m0 := (default : Matrix (Fin 3) (Fin 3) ℝ)
